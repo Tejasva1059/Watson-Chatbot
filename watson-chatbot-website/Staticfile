@@ -1,0 +1,2 @@
+# Staticfile for IBM Cloud Foundry deployment
+# This enables static file serving with nginx

@@ -1,0 +1,5 @@
+applications:
+  - name: watson-chatbot-website
+    memory: 64M
+    buildpack: https://github.com/cloudfoundry/staticfile-buildpack.git
+    random-route: true

@@ -1,0 +1,9 @@
+version: '3.8'
+
+services:
+  watson-chatbot:
+    build: .
+    container_name: watson-chatbot-website
+    ports:
+      - "8080:80"
+    restart: unless-stopped
