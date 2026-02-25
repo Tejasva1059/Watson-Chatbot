@@ -6,21 +6,20 @@
 README.md
 *.md
 
-# IBM Cloud deployment files
-manifest.yml
-Staticfile
-
-# IDE and editor files
+# IDE
 .vscode
 .idea
 *.swp
 *.swo
 
-# OS files
+# OS
 .DS_Store
 Thumbs.db
 
-# Docker files (don't need to copy these into the image)
-Dockerfile
+# Logs
+*.log
+
+# Docker
 docker-compose.yml
+Dockerfile
 .dockerignore

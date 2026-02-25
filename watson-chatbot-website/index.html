@@ -244,24 +244,11 @@
     </footer>
 
     <!-- Watson Assistant Web Chat Integration -->
-    <!-- 
-    =====================================================
-    IBM WATSON ASSISTANT INTEGRATION
-    =====================================================
-    Replace the placeholder values below with your actual
-    Watson Assistant credentials from IBM Cloud.
-    
-    You will need:
-    1. integrationID - From Watson Assistant Web Chat settings
-    2. region - Your IBM Cloud region (e.g., "us-south", "eu-gb", "au-syd")
-    3. serviceInstanceID - Your Watson Assistant service instance ID
-    =====================================================
-    -->
     <script>
         window.watsonAssistantChatOptions = {
-            integrationID: "6f368a2b-ca5a-460d-be1a-12025e268bb5", // Replace with your Integration ID
-            region: "au-syd", // Replace with your region (e.g., "us-south")
-            serviceInstanceID: "5991963c-9729-4f4a-831a-281a1fd73ece", // Replace with your Service Instance ID
+            integrationID: "6f368a2b-ca5a-460d-be1a-12025e268bb5",
+            region: "au-syd",
+            serviceInstanceID: "5991963c-9729-4f4a-831a-281a1fd73ece",
             onLoad: async (instance) => { 
                 window.watsonAssistantChatInstance = instance;
                 await instance.render(); 

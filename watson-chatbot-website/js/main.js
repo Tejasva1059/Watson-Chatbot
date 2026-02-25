@@ -1,269 +1,204 @@
-/**
- * Watson Chatbot Website - Main JavaScript
- * =========================================
- * This file handles all interactive functionality
- * for the Watson-powered chatbot website.
- */
+// ===================================
+// IBM Watson Chatbot Website Scripts
+// ===================================
 
-// DOM Elements
-const navbar = document.querySelector('.navbar');
-const hamburger = document.querySelector('.hamburger');
-const navLinks = document.querySelector('.nav-links');
-const navLinkItems = document.querySelectorAll('.nav-links a');
+document.addEventListener('DOMContentLoaded', function() {
+    // Mobile Navigation Toggle
+    const hamburger = document.querySelector('.hamburger');
+    const navLinks = document.querySelector('.nav-links');
 
-/**
- * Mobile Navigation Toggle
- */
-hamburger.addEventListener('click', () => {
-    navLinks.classList.toggle('active');
-    hamburger.classList.toggle('active');
-});
-
-// Close mobile menu when clicking a link
-navLinkItems.forEach(link => {
-    link.addEventListener('click', () => {
-        navLinks.classList.remove('active');
-        hamburger.classList.remove('active');
-    });
-});
-
-/**
- * Navbar Scroll Effect
- * Changes navbar appearance on scroll
- */
-let lastScroll = 0;
-
-window.addEventListener('scroll', () => {
-    const currentScroll = window.pageYOffset;
-    
-    if (currentScroll > 50) {
-        navbar.style.padding = '0.5rem 0';
-        navbar.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.15)';
-    } else {
-        navbar.style.padding = '1rem 0';
-        navbar.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.1)';
-    }
-    
-    lastScroll = currentScroll;
-});
-
-/**
- * Active Navigation Link
- * Highlights the current section in navigation
- */
-const sections = document.querySelectorAll('section[id]');
-
-window.addEventListener('scroll', () => {
-    const scrollY = window.pageYOffset;
-    
-    sections.forEach(section => {
-        const sectionHeight = section.offsetHeight;
-        const sectionTop = section.offsetTop - 100;
-        const sectionId = section.getAttribute('id');
-        const navLink = document.querySelector(`.nav-links a[href="#${sectionId}"]`);
-        
-        if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
-            navLinkItems.forEach(link => link.classList.remove('active'));
-            if (navLink) navLink.classList.add('active');
-        }
-    });
-});
-
-/**
- * Smooth Scroll for Anchor Links
- */
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
-        const href = this.getAttribute('href');
-        // Skip if href is just '#' or empty
-        if (!href || href === '#') {
-            e.preventDefault();
-            return;
-        }
-        e.preventDefault();
-        const target = document.querySelector(href);
-        if (target) {
-            target.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
-            });
-        }
-    });
-});
-
-/**
- * Form Submission Handler
- */
-function handleSubmit(event) {
-    event.preventDefault();
-    
-    // Get form data
-    const form = event.target;
-    const formData = new FormData(form);
-    
-    // Show success message (in a real app, you'd send this to a server)
-    alert('Thank you for your message! We will get back to you soon.');
-    
-    // Reset form
-    form.reset();
-}
-
-/**
- * Open Watson Chatbot Programmatically
- * This function can be called to open the Watson Assistant chat widget
- */
-function openChatbot() {
-    // Check if Watson Assistant is loaded
-    if (window.watsonAssistantChatInstance) {
-        window.watsonAssistantChatInstance.openWindow();
-    } else {
-        // Watson is loading or not ready yet, wait a moment and try to trigger it
-        console.log('Watson chatbot opening...');
-    }
-}
-
-// Store Watson instance when it loads
-document.addEventListener('DOMContentLoaded', () => {
-    // Check periodically if Watson is loaded
-    const checkWatson = setInterval(() => {
-        if (window.watsonAssistantChat) {
-            window.watsonAssistantChatInstance = window.watsonAssistantChat;
-            clearInterval(checkWatson);
-            console.log('Watson Assistant ready!');
-        }
-    }, 500);
-});
-
-/**
- * Intersection Observer for Animations
- * Adds fade-in animation to elements as they come into view
- */
-const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px'
-};
-
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add('fade-in');
-            observer.unobserve(entry.target);
-        }
-    });
-}, observerOptions);
-
-// Observe feature cards and other animated elements
-document.addEventListener('DOMContentLoaded', () => {
-    const animatedElements = document.querySelectorAll('.feature-card, .about-content, .contact-item');
-    animatedElements.forEach(el => observer.observe(el));
-});
-
-/**
- * Typing Animation for Hero Section
- * Optional: Adds dynamic text typing effect
- */
-class TypeWriter {
-    constructor(txtElement, words, wait = 3000) {
-        this.txtElement = txtElement;
-        this.words = words;
-        this.txt = '';
-        this.wordIndex = 0;
-        this.wait = parseInt(wait, 10);
-        this.type();
-        this.isDeleting = false;
-    }
-
-    type() {
-        const current = this.wordIndex % this.words.length;
-        const fullTxt = this.words[current];
-
-        if (this.isDeleting) {
-            this.txt = fullTxt.substring(0, this.txt.length - 1);
-        } else {
-            this.txt = fullTxt.substring(0, this.txt.length + 1);
-        }
-
-        this.txtElement.innerHTML = `<span class="txt">${this.txt}</span>`;
-
-        let typeSpeed = 100;
-
-        if (this.isDeleting) {
-            typeSpeed /= 2;
-        }
-
-        if (!this.isDeleting && this.txt === fullTxt) {
-            typeSpeed = this.wait;
-            this.isDeleting = true;
-        } else if (this.isDeleting && this.txt === '') {
-            this.isDeleting = false;
-            this.wordIndex++;
-            typeSpeed = 500;
-        }
-
-        setTimeout(() => this.type(), typeSpeed);
-    }
-}
-
-/**
- * Analytics Event Tracking (Optional)
- * Track user interactions for analytics
- */
-function trackEvent(category, action, label) {
-    // If Google Analytics is configured
-    if (typeof gtag !== 'undefined') {
-        gtag('event', action, {
-            'event_category': category,
-            'event_label': label
+    if (hamburger) {
+        hamburger.addEventListener('click', function() {
+            navLinks.classList.toggle('active');
+            hamburger.classList.toggle('active');
         });
     }
-    console.log(`Event tracked: ${category} - ${action} - ${label}`);
-}
 
-// Track chatbot interactions
-document.querySelector('.btn-secondary[onclick="openChatbot()"]')?.addEventListener('click', () => {
-    trackEvent('Chatbot', 'Open', 'Hero Button');
+    // Close mobile menu when clicking a link
+    const navItems = document.querySelectorAll('.nav-links a');
+    navItems.forEach(item => {
+        item.addEventListener('click', function() {
+            navLinks.classList.remove('active');
+            hamburger.classList.remove('active');
+        });
+    });
+
+    // Smooth Scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            const href = this.getAttribute('href');
+            
+            // Skip if href is just '#' or empty
+            if (!href || href === '#') {
+                return;
+            }
+            
+            const target = document.querySelector(href);
+            if (target) {
+                e.preventDefault();
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+
+    // Active Navigation Link on Scroll
+    const sections = document.querySelectorAll('section[id]');
+    
+    function highlightNavLink() {
+        const scrollY = window.pageYOffset;
+        
+        sections.forEach(section => {
+            const sectionHeight = section.offsetHeight;
+            const sectionTop = section.offsetTop - 100;
+            const sectionId = section.getAttribute('id');
+            const navLink = document.querySelector(`.nav-links a[href="#${sectionId}"]`);
+            
+            if (navLink) {
+                if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
+                    navLink.classList.add('active');
+                } else {
+                    navLink.classList.remove('active');
+                }
+            }
+        });
+    }
+
+    window.addEventListener('scroll', highlightNavLink);
+
+    // Navbar Background on Scroll
+    const navbar = document.querySelector('.navbar');
+    
+    function handleNavbarScroll() {
+        if (window.scrollY > 50) {
+            navbar.style.padding = '0.5rem 0';
+            navbar.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.15)';
+        } else {
+            navbar.style.padding = '1rem 0';
+            navbar.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.1)';
+        }
+    }
+
+    window.addEventListener('scroll', handleNavbarScroll);
+
+    // Animate Elements on Scroll
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+
+    // Observe feature cards
+    const featureCards = document.querySelectorAll('.feature-card');
+    featureCards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(30px)';
+        card.style.transition = `all 0.5s ease ${index * 0.1}s`;
+        observer.observe(card);
+    });
+
+    // Form Submission Handler
+    const contactForm = document.querySelector('.contact-form');
+    if (contactForm) {
+        contactForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form data
+            const formData = new FormData(this);
+            const name = this.querySelector('input[type="text"]').value;
+            const email = this.querySelector('input[type="email"]').value;
+            const message = this.querySelector('textarea').value;
+            
+            // Simple validation
+            if (name && email && message) {
+                // Show success message
+                alert('Thank you for your message! We will get back to you soon.');
+                this.reset();
+            } else {
+                alert('Please fill in all fields.');
+            }
+        });
+    }
+
+    // Typing Animation for Chat Preview
+    const chatMessages = document.querySelector('.chat-messages');
+    if (chatMessages) {
+        const messages = chatMessages.querySelectorAll('.message');
+        messages.forEach((message, index) => {
+            message.style.opacity = '0';
+            message.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                message.style.transition = 'all 0.5s ease';
+                message.style.opacity = '1';
+                message.style.transform = 'translateY(0)';
+            }, 500 + (index * 800));
+        });
+    }
+
+    // Stats Counter Animation
+    const stats = document.querySelectorAll('.stat-number');
+    
+    function animateStats() {
+        stats.forEach(stat => {
+            const target = stat.textContent;
+            const numericValue = parseInt(target.replace(/[^0-9]/g, ''));
+            const suffix = target.replace(/[0-9]/g, '');
+            let current = 0;
+            const increment = numericValue / 50;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= numericValue) {
+                    stat.textContent = target;
+                    clearInterval(timer);
+                } else {
+                    stat.textContent = Math.floor(current) + suffix;
+                }
+            }, 30);
+        });
+    }
+
+    // Trigger stats animation when hero section is visible
+    const heroSection = document.querySelector('.hero');
+    if (heroSection) {
+        const statsObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateStats();
+                    statsObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+        
+        statsObserver.observe(heroSection);
+    }
 });
 
-/**
- * Console Welcome Message
- */
-console.log(`
-╔═══════════════════════════════════════════════╗
-║   Watson Chatbot Website                      ║
-║   Powered by IBM Watson Assistant             ║
-║                                               ║
-║   Need help? Visit IBM Cloud documentation    ║
-╚═══════════════════════════════════════════════╝
-`);
-
-// Add CSS for fade-in animation
-const style = document.createElement('style');
-style.textContent = `
-    .feature-card,
-    .about-content,
-    .contact-item {
-        opacity: 0;
-        transform: translateY(30px);
-        transition: opacity 0.6s ease, transform 0.6s ease;
+// Function to open Watson Chatbot
+function openChatbot() {
+    // Use the Watson Assistant instance stored in index.html
+    if (window.watsonAssistantChatInstance) {
+        window.watsonAssistantChatInstance.openWindow();
+        return;
     }
     
-    .feature-card.fade-in,
-    .about-content.fade-in,
-    .contact-item.fade-in {
-        opacity: 1;
-        transform: translateY(0);
+    // Fallback: Try to click the Watson chat button directly
+    const chatButton = document.querySelector('[class*="WatsonAssistant"] button, .WACLauncher__Button');
+    if (chatButton) {
+        chatButton.click();
+        return;
     }
     
-    .hamburger.active span:nth-child(1) {
-        transform: rotate(45deg) translate(5px, 5px);
-    }
-    
-    .hamburger.active span:nth-child(2) {
-        opacity: 0;
-    }
-    
-    .hamburger.active span:nth-child(3) {
-        transform: rotate(-45deg) translate(7px, -6px);
-    }
-`;
-document.head.appendChild(style);
+    // Watson hasn't loaded yet
+    alert('Chatbot is loading, please wait a moment and try again.');
+}
